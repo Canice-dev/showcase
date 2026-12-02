@@ -1,43 +1,32 @@
 import { useState, useEffect } from "react";
-
-const messages = [
-  {
-    id: 1,
-    name: "John Doe",
-    email: "john@example.com",
-    subject: "Pricing question",
-    message: "Hello, I would like to know more about your pricing plans.",
-    date: "Nov 27, 2026",
-  },
-  {
-    id: 2,
-    name: "Mary Smith",
-    email: "mary@example.com",
-    subject: "Partnership inquiry",
-    message: "We are interested in partnering with your team on a project.",
-    date: "Nov 26, 2026",
-  },
-  {
-    id: 3,
-    name: "Samuel Okoro",
-    email: "samuel@example.com",
-    subject: "Bug report",
-    message: "The login page shows an error when I use a long password.",
-    date: "Nov 25, 2026",
-  },
-  {
-    id: 4,
-    name: "Aisha Bello",
-    email: "aisha@example.com",
-    subject: "Feature request",
-    message: "It would be great to have a dark mode option.",
-    date: "Nov 24, 2026",
-  },
-];
+import axios from "axios";
+import Cookies from "js-cookie";
 
 const Contacts = () => {
   // Holds the message being read, or null when the modal is closed
   const [selected, setSelected] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const token = Cookies.get("token");
+
+  useEffect(() => {
+    const fetchMessages = async () => {
+      try {
+        const response = await axios.get("http://localhost:3001/api/contact", {
+          headers: {
+            Authorization: `bearer ${token}`,
+          },
+        });
+        console.log(response.data);
+        // const messages = response.data.data
+        setMessages(response.data.data);
+      } catch (error) {
+        console.log(
+          error.data.message || error.message || "Something went wrong",
+        );
+      }
+    };
+    fetchMessages();
+  }, [token]);
 
   // Close the modal when Escape is pressed
   useEffect(() => {
@@ -61,19 +50,13 @@ const Contacts = () => {
                   #
                 </th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                  Name
+                  Full Name
                 </th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
                   Email
                 </th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                  Subject
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
                   Message
-                </th>
-                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
-                  Date
                 </th>
                 <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
                   Action
@@ -83,24 +66,18 @@ const Contacts = () => {
 
             <tbody className="divide-y divide-gray-100">
               {messages.map((msg, index) => (
-                <tr key={msg.id} className="hover:bg-gray-50">
+                <tr key={msg._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 text-sm text-gray-500">
                     {index + 1}
                   </td>
                   <td className="px-6 py-4 text-sm font-medium text-gray-800">
-                    {msg.name}
+                    {msg.fullName}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-600">
                     {msg.email}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-800">
-                    {msg.subject}
-                  </td>
                   <td className="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">
                     {msg.message}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
-                    {msg.date}
                   </td>
                   <td className="px-6 py-4 text-sm whitespace-nowrap space-x-4">
                     <button
@@ -139,7 +116,7 @@ const Contacts = () => {
             {/* Header */}
             <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-gray-200">
               <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-gray-800 break-words">
+                <h2 className="text-lg font-semibold text-gray-800 wrap-break-word">
                   {selected.subject}
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">{selected.date}</p>
@@ -159,7 +136,7 @@ const Contacts = () => {
                 <p className="text-xs font-semibold text-gray-500 uppercase">
                   From
                 </p>
-                <p className="text-sm text-gray-800">{selected.name}</p>
+                <p className="text-sm text-gray-800">{selected.fullName}</p>
                 <a
                   href={`mailto:${selected.email}`}
                   className="text-sm text-blue-600 hover:underline"
