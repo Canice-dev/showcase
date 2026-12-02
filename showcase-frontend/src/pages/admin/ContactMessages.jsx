@@ -3,6 +3,8 @@ import axios from "axios";
 import Cookies from "js-cookie";
 
 const Contacts = () => {
+  const API_URL = import.meta.env.VITE_API_URL;
+
   // Holds the message being read, or null when the modal is closed
   const [selected, setSelected] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -11,7 +13,7 @@ const Contacts = () => {
   useEffect(() => {
     const fetchMessages = async () => {
       try {
-        const response = await axios.get("http://localhost:3001/api/contact", {
+        const response = await axios.get(`${API_URL}/api/contact`, {
           headers: {
             Authorization: `bearer ${token}`,
           },

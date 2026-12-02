@@ -3,12 +3,13 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import cookies from 'js-cookie'
+import cookies from "js-cookie";
 import { jwtDecode } from "jwt-decode";
 
 const Login = () => {
-  const navigate = useNavigate()
-  const [isLoading, setIsLoading] = useState(false)
+  const API_URL = import.meta.env.VITE_API_URL;
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -17,38 +18,36 @@ const Login = () => {
   const handleSubmit = async (e) => {
     try {
       e.preventDefault();
-      setIsLoading(true)
-      const response = await axios.post(
-        "http://localhost:3001/api/auth/login",
-        formData,
-      );
-         
-      const token = response.data.token
+      setIsLoading(true);
+      const response = await axios.post(`${API_URL}/api/auth/login`, formData);
+
+      const token = response.data.token;
       cookies.set("token", response.data.token, {
-        expires: 3
-      }   
-    )
-    const decoded = jwtDecode(token)
-    console.log(decoded);
-    
-    toast.success(response.data.message);
-    if(decoded.role === "user"){
-      navigate("/dashboard")
-    }else if (decoded?.role === "admin"){
-      navigate("/admin")
-    }
+        expires: 3,
+      });
+      const decoded = jwtDecode(token);
+      console.log(decoded);
+
+      toast.success(response.data.message);
+      if (decoded.role === "user") {
+        navigate("/dashboard");
+      } else if (decoded?.role === "admin") {
+        navigate("/admin");
+      }
 
       setFormData({
         email: "",
         password: "",
       });
     } catch (error) {
-      const errorMessage = error.resposne?.data?.message || error.message || "Something went wrong"
+      const errorMessage =
+        error.resposne?.data?.message ||
+        error.message ||
+        "Something went wrong";
       console.log(errorMessage);
       toast.error(errorMessage);
-      
-    }finally {
-      setIsLoading(false)
+    } finally {
+      setIsLoading(false);
     }
   };
 

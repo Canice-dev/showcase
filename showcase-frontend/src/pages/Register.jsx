@@ -3,11 +3,13 @@ import { useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import cookies from "js-cookie"
+import cookies from "js-cookie";
 import { jwtDecode } from "jwt-decode";
 
 const Register = () => {
-  const navigate = useNavigate()
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -17,24 +19,20 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log(formData);
-    const response = await axios.post(
-      "http://localhost:3001/api/auth/register",
-      formData,
-    );
+    const response = await axios.post(`${API_URL}/api/auth/register`, formData);
 
     console.log(response.data);
     cookies.set("token", response.data.token, {
-      expires: 3
-    })
+      expires: 3,
+    });
     const decoded = jwtDecode(response.data.token);
     console.log(decoded);
-    
 
     toast.success(response.data.message);
-    if(decoded.role === "user"){
-      navigate("/dashboard")
-    }else if (decoded?.role === "admin"){
-      navigate("/admin")
+    if (decoded.role === "user") {
+      navigate("/dashboard");
+    } else if (decoded?.role === "admin") {
+      navigate("/admin");
     }
 
     setFormData({

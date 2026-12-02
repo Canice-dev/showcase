@@ -2,44 +2,14 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { useEffect, useState } from "react";
 
-// const users = [
-//   {
-//     id: 1,
-//     name: "John Doe",
-//     email: "john@example.com",
-//     role: "User",
-//     joined: "Nov 02, 2026",
-//   },
-//   {
-//     id: 2,
-//     name: "Mary Smith",
-//     email: "mary@example.com",
-//     role: "Admin",
-//     joined: "Nov 05, 2026",
-//   },
-//   {
-//     id: 3,
-//     name: "Samuel Okoro",
-//     email: "samuel@example.com",
-//     role: "User",
-//     joined: "Nov 11, 2026",
-//   },
-//   {
-//     id: 4,
-//     name: "Aisha Bello",
-//     email: "aisha@example.com",
-//     role: "User",
-//     joined: "Nov 18, 2026",
-//   },
-// ];
-
 const Users = () => {
+  const API_URL = import.meta.env.VITE_API_URL;
   const token = Cookies.get("token");
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const response = await axios.get("http://localhost:3001/api/users", {
+      const response = await axios.get(`${API_URL}/api/users`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
